@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Stride: Plant Protein Bars</title>
+  <meta name="description" content="Five bold flavours of plant protein bar. Pressed, not baked.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/png" href="./Assets/Favicon.png">
+  <link rel="preload" href="./Assets/Fonts/archivo-black-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./Assets/Fonts/dm-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./Assets/Fonts/dm-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./Assets/Fonts/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./Assets/CSS/Style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="locked">
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- Intro Video + Stamp Overlay -->
+  <div id="intro">
+    <video id="introVideo" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261116_131908_b6239896-c077-450c-ad91-575153973fcf.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+    <button type="button" id="skip">Skip Intro</button>
+    <div class="stamp" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <circle class="disc" cx="32" cy="32" r="32"/>
+        <circle class="ring" cx="32" cy="32" r="27.5"/>
+        <circle class="peak" cx="44" cy="18.5" r="3.2"/>
+        <path class="peak" d="M12.5 44.5 26.8 20.8c1-1.6 3.4-1.6 4.4 0l5.6 9.3 3.9-6.2c1-1.5 3.2-1.5 4.2 0l6.6 10.6c1.5 2.4-.2 5.5-3 5.5H33.2c-1.8 0-2.6-2.2-1.2-3.4 2.3-1.9 3.6-4.1 2.2-6.1-1.3-1.8-4.7-1.5-6.9 1.7L22.5 40c-.8 1.2-.1 2.8 1.3 3.1 1.4.3 1.4 2.4 0 2.4h-8.3c-2.8 0-4.5-3.1-3-5.5Z"/>
+      </svg>
+      <span class="stamp-word">STRIDE</span>
+    </div>
+  </div>
+
+  <!-- Fixed Header & Nav -->
+  <header id="nav" class="pre-enter">
+    <a href="#flavors" class="brand" aria-label="Stride home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="disc" cx="32" cy="32" r="32"/>
+        <circle class="ring" cx="32" cy="32" r="27.5"/>
+        <circle class="peak" cx="44" cy="18.5" r="3.2"/>
+        <path class="peak" d="M12.5 44.5 26.8 20.8c1-1.6 3.4-1.6 4.4 0l5.6 9.3 3.9-6.2c1-1.5 3.2-1.5 4.2 0l6.6 10.6c1.5 2.4-.2 5.5-3 5.5H33.2c-1.8 0-2.6-2.2-1.2-3.4 2.3-1.9 3.6-4.1 2.2-6.1-1.3-1.8-4.7-1.5-6.9 1.7L22.5 40c-.8 1.2-.1 2.8 1.3 3.1 1.4.3 1.4 2.4 0 2.4h-8.3c-2.8 0-4.5-3.1-3-5.5Z"/>
+      </svg>
+      <span class="brand-name">STRIDE</span>
+    </a>
+
+    <nav class="pill" aria-label="Primary">
+      <span class="pill-hl" aria-hidden="true"></span>
+      <a href="#flavors" data-sec="flavors" class="active">Flavors</a>
+      <a href="#inside" data-sec="inside">Inside</a>
+      <a href="#shop" data-sec="shop">Shop</a>
+      <a href="#range" data-sec="range">Range</a>
+    </nav>
+
+    <div class="nav-right">
+      <button type="button" class="chip-off" id="offBtn">% OFF</button>
+      <button type="button" class="chip-bag" id="bagBtn" popovertarget="cartPopover" aria-label="Shopping basket, 0 items">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 8h12l1.2 12H4.8L6 8Z"/>
+          <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+        </svg>
+        <span class="bag-badge" id="bagBadge" aria-hidden="true">0</span>
+      </button>
+      <button type="button" class="chip-dibs" id="dibsBtn">First Dibs</button>
+    </div>
+
+    <div id="cartPopover" popover="auto">
+      <h2>Your Basket</h2>
+      <p id="cartSummary">0 items in your basket.</p>
+      <button type="button" id="cartClear">Clear basket</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section 1: Hero Carousel -->
+    <section id="flavors" aria-label="Flavours">
+      <div class="reveal" id="reveal" aria-hidden="true"></div>
+      <div class="rings pre-enter" id="rings" aria-hidden="true"></div>
+      <div class="bits" id="bits" aria-hidden="true"></div>
+      <div class="arc" id="arc"></div>
+
+      <button type="button" id="play" class="hero-ctrl pre-enter" aria-label="Next flavour">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10h13"/>
+          <path d="m11 5 5 5-5 5"/>
+        </svg>
+      </button>
+
+      <h1 id="title" class="disp" aria-live="polite">
+        <span class="title-wrap" id="titleWrap"></span>
+      </h1>
+
+      <div id="count" class="hero-ctrl pre-enter" aria-hidden="true">02</div>
+
+      <button type="button" id="auto" class="hero-ctrl pre-enter" aria-pressed="true">
+        <span class="auto-ring" aria-hidden="true">
+          <svg id="autoIcon" viewBox="0 0 10 10" fill="currentColor"></svg>
+        </span>
+        <span>AUTOPLAY</span>
+      </button>
+    </section>
+
+    <!-- Section 2: Pinned Inside Showcase -->
+    <section id="inside" aria-label="What is inside">
+      <div class="pin">
+        <div class="in-dark" id="inDark" aria-hidden="true"></div>
+        <div class="in-frame" id="inBackFrame" aria-hidden="true">
+          <div class="in-num" id="inNum">01</div>
+          <div id="inBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2 Front Fixed Layer (z: 3, above WebGL canvas) -->
+    <div id="inFront">
+      <div class="in-frame" id="inFrontFrame">
+        <h2 class="disp in-head" id="inHead">REAL FOOD,<br>FIRST!</h2>
+        <div class="in-icons" id="inIcons" role="group" aria-label="Ingredient story steps">
+          <button type="button" class="in-icon active" data-step="0" aria-label="Step 01: Real Food, First!">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </button>
+          <button type="button" class="in-icon" data-step="1" aria-label="Step 02: Pressed, Not Baked!">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="8" cy="8" rx="3.2" ry="4.5" transform="rotate(-35 8 8)"/>
+              <ellipse cx="16" cy="8" rx="3.2" ry="4.5" transform="rotate(35 16 8)"/>
+              <ellipse cx="8" cy="16" rx="3.2" ry="4.5" transform="rotate(35 8 16)"/>
+              <ellipse cx="16" cy="16" rx="3.2" ry="4.5" transform="rotate(-35 16 16)"/>
+            </svg>
+          </button>
+          <button type="button" class="in-icon" data-step="2" aria-label="Step 03: Wrapped Same Day.">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+          </button>
+          <button type="button" class="in-icon" data-step="3" aria-label="Step 04: 12 Grams Plant Protein!">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>
+            </svg>
+          </button>
+        </div>
+        <p class="in-cap" id="inCap">Oats, nuts, fruit.<br>Nothing you can't say.</p>
+      </div>
+      <div class="storm" id="storm" aria-hidden="true"></div>
+    </div>
+
+    <!-- Section 3: Grab a Bag -->
+    <section id="shop" aria-label="Grab A Bag">
+      <h2 class="disp shop-head">
+        <span class="line-mask"><span class="line-in">GRAB</span></span>
+        <span class="line-mask d2"><span class="line-in">A BAG &rarr;</span></span>
+      </h2>
+      <p class="shop-cap">5 bold flavours! Same<br>real ingredients. Pick your<br>favourite (or try them all).</p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- Section 4: Build Your 3 Pack -->
+    <section id="range" aria-label="Build Your 3 Pack">
+      <div class="glow" id="glow">
+        <div class="slot" data-slot="0">
+          <div class="slot-bar spr"></div>
+          <button type="button" class="slot-rm" disabled aria-label="Empty Slot 1">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M3 3l10 10M13 3L3 13"/>
+            </svg>
+          </button>
+        </div>
+        <div class="slot" data-slot="1">
+          <div class="slot-bar spr"></div>
+          <button type="button" class="slot-rm" disabled aria-label="Empty Slot 2">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M3 3l10 10M13 3L3 13"/>
+            </svg>
+          </button>
+        </div>
+        <div class="slot" data-slot="2">
+          <div class="slot-bar spr"></div>
+          <button type="button" class="slot-rm" disabled aria-label="Empty Slot 3">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M3 3l10 10M13 3L3 13"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="range-left">
+        <h2 class="disp range-head">
+          <span class="line-mask"><span class="line-in">BUILD YOUR</span></span>
+          <span class="line-mask d2"><span class="line-in"><span class="pack-3">3</span> PACK &amp;</span></span>
+          <span class="line-mask d3"><span class="line-in">SAVE $1.49!</span></span>
+        </h2>
+
+        <div class="thumbs" id="thumbs"></div>
+
+        <button type="button" id="buy" disabled>
+          <span id="buyLabel">Pick 3 More &rarr;</span>
+          <span class="buy-price">$7.48</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./Assets/JavaScript/Script.js"></script>
+</body>
+</html>
